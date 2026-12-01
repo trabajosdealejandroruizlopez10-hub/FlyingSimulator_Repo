@@ -1,45 +1,45 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Laser : MonoBehaviour
 {
-    public float shotSpeed;
-    Vector3 direction;
+    public float shotSpeed = 30f;
+    public float lifeTime = 5f;
 
-    public Rigidbody rB;
+    Rigidbody rB;
 
-    void Start()
+    void Awake()
     {
-        rB = GetComponent<Rigidbody>();
-        direction = transform.forward;
-        rB.linearVelocity= direction * shotSpeed;
+        rB = GetComponent<Rigidbody>();   
     }
 
-
-    private void Update()
+    void OnEnable()                        
     {
-        // Destroy the laser after 5 seconds to prevent memory leaks
-        Destroy(gameObject, 5f);
-
-
+        rB.linearVelocity = transform.forward * shotSpeed;
+        rB.angularVelocity = Vector3.zero;
+        Invoke(nameof(Deactivate), lifeTime);
     }
 
-    private void OnTriggerEnter(Collider other)
+    void OnDisable()
     {
-        // Check if the laser hit an enemy
+        CancelInvoke();                  
+    }
+
+    void Deactivate()
+    {
+        gameObject.SetActive(false);      
+    }
+
+    void OnTriggerEnter(Collider other)
+    {
         if (other.CompareTag("Enemy"))
         {
-            // Destroy the enemy
-            Destroy(other.gameObject);
-            // Destroy the laser
-            Destroy(gameObject);
+            Destroy(other.gameObject);  
+            Deactivate();
+        }
+        else if (other.CompareTag("Obstacle"))
+        {
+            Deactivate();
         }
     }
-
-
-
-
 }
-
 
