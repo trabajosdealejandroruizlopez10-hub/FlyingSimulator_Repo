@@ -742,7 +742,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObjectPooler
   LaserPrefab: {fileID: 1683125331042871319, guid: cdf265a38e8080d42b06aaffda4456e1, type: 3}
-  poolSize: 1
+  poolSize: 230
 --- !u!1 &278058375
 GameObject:
   m_ObjectHideFlags: 0
@@ -12813,7 +12813,6 @@ GameObject:
   - component: {fileID: 1726394230}
   - component: {fileID: 1726394229}
   - component: {fileID: 1726394228}
-  - component: {fileID: 1726394232}
   m_Layer: 0
   m_Name: Plane
   m_TagString: Untagged
@@ -12915,21 +12914,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1726394232
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1726394227}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7f67999086c16ea4f8fc8e8995ff3875, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::scalePlayer
-  room: {fileID: 0}
-  center: {fileID: 0}
-  ScaleMultiplier: 0
 --- !u!1001 &1868734624
 PrefabInstance:
   m_ObjectHideFlags: 0
