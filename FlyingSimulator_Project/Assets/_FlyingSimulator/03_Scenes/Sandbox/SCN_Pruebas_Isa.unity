@@ -14,9 +14,9 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
-  m_Fog: 0
-  m_FogColor: {r: 0.39262193, g: 0.4811321, b: 0.45577148, a: 1}
-  m_FogMode: 1
+  m_Fog: 1
+  m_FogColor: {r: 0.4627451, g: 0.5372549, b: 0.5207718, a: 1}
+  m_FogMode: 2
   m_FogDensity: 0.001
   m_LinearFogStart: 100
   m_LinearFogEnd: 500
@@ -25,17 +25,17 @@ RenderSettings:
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 0.7
   m_AmbientMode: 0
-  m_SubtractiveShadowColor: {r: 0.5127019, g: 0.41960785, b: 0.627451, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 0fed41219e872194c8d5d95f6021fd65, type: 2}
-  m_HaloStrength: 0.5
+  m_SubtractiveShadowColor: {r: 0.16284955, g: 0.16180134, b: 0.33962262, a: 1}
+  m_SkyboxMaterial: {fileID: 2100000, guid: f6284d646ff92d84dbfd64c8b7342858, type: 2}
+  m_HaloStrength: 0.573
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
   m_HaloTexture: {fileID: 0}
   m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
   m_DefaultReflectionMode: 0
   m_DefaultReflectionResolution: 128
-  m_ReflectionBounces: 1
-  m_ReflectionIntensity: 1
+  m_ReflectionBounces: 4
+  m_ReflectionIntensity: 0.81
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 410087040}
   m_UseRadianceAmbientProbe: 0
@@ -2025,7 +2025,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -7138422490071219488, guid: d3986bdedb7f12e41b82da644fe9d759, type: 3}
       propertyPath: DriftControlMax
-      value: 0.9
+      value: 1.53
       objectReference: {fileID: 0}
     - target: {fileID: -7138422490071219488, guid: d3986bdedb7f12e41b82da644fe9d759, type: 3}
       propertyPath: DriftControlMin
@@ -13729,8 +13729,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 0.2677999, g: 0.31260782, b: 0.3207547, a: 1}
-  m_Intensity: 2
+  m_Color: {r: 1, g: 0.8541046, b: 0.8066038, a: 1}
+  m_Intensity: 1.22
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -13772,7 +13772,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 1.16
   m_ColorTemperature: 5000
   m_UseColorTemperature: 1
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -24731,7 +24731,7 @@ Transform:
   m_GameObject: {fileID: 1504918099}
   serializedVersion: 2
   m_LocalRotation: {x: -1, y: -0, z: -0, w: 0.00000026822087}
-  m_LocalPosition: {x: 0.99155, y: 318, z: -1}
+  m_LocalPosition: {x: 0.99155, y: 139.6, z: -1}
   m_LocalScale: {x: 307.03, y: 307.03, z: 307.03}
   m_ConstrainProportionsScale: 0
   m_Children: []
