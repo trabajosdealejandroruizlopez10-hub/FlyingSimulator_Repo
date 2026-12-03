@@ -343,7 +343,7 @@ public class AirplaneController : MonoBehaviour
 
         scrapeSpeedMultiplier = Mathf.MoveTowards(scrapeSpeedMultiplier, scrapeTarget, scrapeRate * Time.deltaTime);
 
-        currentForwardSpeed = (baseSpeed + (turboLevel*4f) * 3f) * flipSpeedMultiplier * crashSpeedMultiplier * scrapeSpeedMultiplier;
+        currentForwardSpeed = (baseSpeed + turboLevel) * flipSpeedMultiplier * crashSpeedMultiplier * scrapeSpeedMultiplier;
         // El avance usa la orientación SIN la pirueta del flip, así el giro es solo visual
         Vector3 moveForward = Quaternion.Euler(Pitch, Yaw, 0f) * Vector3.forward;
         MoveWithCollision(moveForward * currentForwardSpeed * Time.deltaTime);
