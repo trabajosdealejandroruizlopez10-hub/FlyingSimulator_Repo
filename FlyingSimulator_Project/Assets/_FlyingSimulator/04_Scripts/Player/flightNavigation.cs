@@ -124,7 +124,7 @@ public class AirplaneController : MonoBehaviour
     [SerializeField] float ShipRadius = 1f;
     [Tooltip("Margen que la nave deja con la pared, para no quedar pegada o dentro")]
     [SerializeField] float SkinWidth = 0.05f;
-    [Tooltip("Ángulo (grados) entre tu dirección y la pared hasta el cual solo te deslizas. Por encima es un choque (rebote, pierdes turbo...). Más alto = más margen para deslizar")]
+    [Tooltip("Ángulo (grados) entre tu dirección y la pared hasta el cual solo te deslizas. Por encima es un choque (pierdes turbo, frenada, cámara...). Más alto = más margen para deslizar")]
     [Range(0f, 90f)]
     [SerializeField] float SlideMaxAngle = 45f;
     [Tooltip("Multiplicador de velocidad mientras rozas una pared (0.65 = vas al 65%). Nunca frena más que un choque")]
@@ -132,11 +132,6 @@ public class AirplaneController : MonoBehaviour
     [SerializeField] float SlideSpeedMultiplier = 0.65f;
     [Tooltip("Segundos que tardas en recuperar la velocidad al dejar de rozar la pared")]
     [SerializeField] float SlideRecoverTime = 0.6f;
-    [Tooltip("Si está activado, al chocar de frente la nave se desvía de la pared. Si no, te deslizas por ella")]
-    [SerializeField] bool BounceOnCrash = true;
-    [Tooltip("Ángulo máximo (grados) con el que sales de la pared tras chocar. 0 = solo deslizas; 90 = rebote completo contra la pared. Si chocas con menos ángulo que este valor, sales con el mismo ángulo con el que entraste")]
-    [Range(0f, 90f)]
-    [SerializeField] float BounceAngle = 25f;
     [Tooltip("Segundos mínimos entre dos choques (evita repetir el efecto mientras rozas una pared)")]
     [SerializeField] float CrashCooldown = 0.4f;
     [Tooltip("Si está activado, pierdes todo el turbo al chocar")]
@@ -351,7 +346,7 @@ public class AirplaneController : MonoBehaviour
         currentForwardSpeed = (baseSpeed + turboLevel * 3f) * flipSpeedMultiplier * crashSpeedMultiplier * scrapeSpeedMultiplier;
         // El avance usa la orientación SIN la pirueta del flip, así el giro es solo visual
         Vector3 moveForward = Quaternion.Euler(Pitch, Yaw, 0f) * Vector3.forward;
-        
+        MoveWithCollision(moveForward * currentForwardSpeed * Time.deltaTime);
     }
 
     // =========================
@@ -437,8 +432,8 @@ public class AirplaneController : MonoBehaviour
         Vector3 movement = flipWorldDirection * step + flipForwardDirection * forwardStep;
 
         // Se mueve respetando las paredes; la cámara solo sigue lo que de verdad te has movido
-       
-        
+        Vector3 moved = MoveWithCollision(movement);
+        flipCameraOffset += moved;
         flipTravelled += step;
 
         // Pirueta sincronizada con el desplazamiento
@@ -539,11 +534,130 @@ public class AirplaneController : MonoBehaviour
         }
     }
 
-    
+    // =========================
+    // COLISIÓN (sin rebote)
+    // =========================
 
-    
+    // Mueve la nave 'delta' sin atravesar nada con el tag de obstáculo. Devuelve lo que se ha movido de verdad.
+    // Lanza una esfera en la dirección del movimiento; si choca, la nave se queda junto a la pared
+    // y el movimiento que sobra se desvía a lo largo de ella (deslizar). Nunca rebota.
+    private Vector3 MoveWithCollision(Vector3 delta)
+    {
+        Vector3 startPosition = transform.position;
 
-    
+        if (!UseObstacleCollision || delta.sqrMagnitude < 0.0000001f)
+        {
+            transform.position += delta;
+            return delta;
+        }
+
+        Vector3 position = startPosition;
+        Vector3 remaining = delta;
+
+        // Hasta 3 pasadas por frame (esquinas)
+        for (int i = 0; i < 3 && remaining.sqrMagnitude > 0.0000001f; i++)
+        {
+            float distance = remaining.magnitude;
+            Vector3 direction = remaining / distance;
+
+            if (!CastObstacle(position, direction, distance + SkinWidth, out RaycastHit hit))
+            {
+                position += remaining;
+                break;
+            }
+
+            // Avanzar hasta la pared, dejando un margen
+            float travel = Mathf.Max(0f, hit.distance - SkinWidth);
+            position += direction * travel;
+
+            // Ángulo entre tu dirección y la pared (0 = paralelo, 90 = de frente)
+            float incidenceAngle = Mathf.Asin(Mathf.Clamp01(Vector3.Dot(-direction, hit.normal))) * Mathf.Rad2Deg;
+
+            // Por encima de SlideMaxAngle es un choque (turbo, frenada, cámara); por debajo, un roce
+            if (incidenceAngle >= SlideMaxAngle)
+                RegisterCrash(hit);
+
+            // En ambos casos te deslizas por la pared
+            scrapedThisFrame = true;
+            float leftDistance = distance - travel;
+            remaining = Vector3.ProjectOnPlane(direction * leftDistance, hit.normal);
+        }
+
+        // Red de seguridad: si por una esquina has acabado dentro de algo, vuelves al último sitio válido
+        if (OverlapsObstacle(position))
+            position = lastSafePosition;
+        else
+            lastSafePosition = position;
+
+        transform.position = position;
+        return position - startPosition;
+    }
+
+    private bool IsObstacle(Collider collider)
+    {
+        return collider != null && (string.IsNullOrEmpty(ObstacleTag) || collider.CompareTag(ObstacleTag));
+    }
+
+    // Lanza una esfera y devuelve el obstáculo más cercano (ignora triggers como los aros)
+    private bool CastObstacle(Vector3 origin, Vector3 direction, float distance, out RaycastHit best)
+    {
+        best = default;
+        float bestDistance = float.MaxValue;
+        bool found = false;
+
+        int count = Physics.SphereCastNonAlloc(origin, ShipRadius, direction, obstacleHits, distance,
+                                               ObstacleLayers, QueryTriggerInteraction.Ignore);
+
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit candidate = obstacleHits[i];
+
+            if (!IsObstacle(candidate.collider)) continue;
+
+            if (candidate.distance < bestDistance)
+            {
+                bestDistance = candidate.distance;
+                best = candidate;
+                found = true;
+            }
+        }
+
+        return found;
+    }
+
+    private bool OverlapsObstacle(Vector3 position)
+    {
+        int count = Physics.OverlapSphereNonAlloc(position, ShipRadius * 0.95f, overlapBuffer,
+                                                  ObstacleLayers, QueryTriggerInteraction.Ignore);
+
+        for (int i = 0; i < count; i++)
+        {
+            if (IsObstacle(overlapBuffer[i]))
+                return true;
+        }
+
+        return false;
+    }
+
+    private void RegisterCrash(RaycastHit hit)
+    {
+        if (Time.time < lastCrashTime + CrashCooldown) return;
+        lastCrashTime = Time.time;
+
+        if (CrashClearsTurbo)
+        {
+            turboCharges.Clear();
+            turboLevel = 0;
+        }
+
+        crashSpeedMultiplier = CrashSpeedMultiplier;
+
+        if (LogCrashes)
+            Debug.Log("AirplaneController: choque con '" + hit.collider.name + "'", hit.collider);
+
+        OnCrashEvent?.Invoke();
+        Crashed?.Invoke(hit.normal);
+    }
 
     private void OnDrawGizmosSelected()
     {
