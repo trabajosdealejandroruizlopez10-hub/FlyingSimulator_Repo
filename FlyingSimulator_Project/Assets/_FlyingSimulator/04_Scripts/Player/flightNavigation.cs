@@ -351,7 +351,7 @@ public class AirplaneController : MonoBehaviour
         currentForwardSpeed = (baseSpeed + turboLevel * 3f) * flipSpeedMultiplier * crashSpeedMultiplier * scrapeSpeedMultiplier;
         // El avance usa la orientación SIN la pirueta del flip, así el giro es solo visual
         Vector3 moveForward = Quaternion.Euler(Pitch, Yaw, 0f) * Vector3.forward;
-        MoveWithCollision(moveForward * currentForwardSpeed * Time.deltaTime, true);
+        
     }
 
     // =========================
@@ -437,8 +437,8 @@ public class AirplaneController : MonoBehaviour
         Vector3 movement = flipWorldDirection * step + flipForwardDirection * forwardStep;
 
         // Se mueve respetando las paredes; la cámara solo sigue lo que de verdad te has movido
-        Vector3 moved = MoveWithCollision(movement);
-        flipCameraOffset += moved;
+       
+        
         flipTravelled += step;
 
         // Pirueta sincronizada con el desplazamiento
@@ -539,191 +539,11 @@ public class AirplaneController : MonoBehaviour
         }
     }
 
-    // =========================
-    // COLISIÓN CON EDIFICIOS
-    // =========================
+    
 
-    // Mueve la nave 'delta' sin atravesar nada con el tag de obstáculo. Devuelve lo que se ha movido de verdad.
-    // Se lanza una esfera en la dirección del movimiento; si choca, la nave se queda pegada a la pared y
-    // lo que le sobra de movimiento:
-    //  - en un choque de frente con 'allowBounce': rebote suave (la nave se desvía de la pared hasta 'BounceAngle' grados)
-    //  - en un roce, o si no hay rebote: se desvía a lo largo de la pared (deslizar)
-    private Vector3 MoveWithCollision(Vector3 delta, bool allowBounce = false)
-    {
-        Vector3 startPosition = transform.position;
+    
 
-        if (!UseObstacleCollision || delta.sqrMagnitude < 0.0000001f)
-        {
-            transform.position += delta;
-            return delta;
-        }
-
-        Vector3 position = startPosition;
-        Vector3 remaining = delta;
-
-        // Hasta 3 rebotes por frame (esquinas)
-        for (int i = 0; i < 3 && remaining.sqrMagnitude > 0.0000001f; i++)
-        {
-            float distance = remaining.magnitude;
-            Vector3 direction = remaining / distance;
-
-            // Si no hay nada en el camino (contando el margen), nos movemos entero
-            if (!CastObstacle(position, direction, distance + SkinWidth, out RaycastHit hit))
-            {
-                position += remaining;
-                break;
-            }
-
-            // Avanzar hasta la pared, dejando un margen
-            float travel = Mathf.Max(0f, hit.distance - SkinWidth);
-            position += direction * travel;
-
-            // Ángulo entre tu dirección y la pared (0 = paralelo, 90 = de frente)
-            float incidenceAngle = Mathf.Asin(Mathf.Clamp01(Vector3.Dot(-direction, hit.normal))) * Mathf.Rad2Deg;
-
-            // Por debajo de SlideMaxAngle es un roce (deslizas); por encima, un choque
-            bool headOn = incidenceAngle >= SlideMaxAngle;
-
-            if (headOn)
-                RegisterCrash(hit);
-
-            float leftDistance = distance - travel;
-
-            if (headOn && allowBounce && BounceOnCrash)
-            {
-                // Rebote suave: la nave se aparta de la pared como mucho 'BounceAngle' grados
-                Vector3 bounceDirection = GetBounceDirection(direction, hit.normal);
-                ApplyBounceHeading(bounceDirection);
-                remaining = bounceDirection * leftDistance;
-            }
-            else
-            {
-                // Deslizar: lo que queda de movimiento se desvía a lo largo de la pared
-                scrapedThisFrame = true;
-                remaining = Vector3.ProjectOnPlane(direction * leftDistance, hit.normal);
-            }
-        }
-
-        // Red de seguridad: si por una esquina has acabado dentro de algo, vuelves al último sitio válido
-        if (OverlapsObstacle(position))
-            position = lastSafePosition;
-        else
-            lastSafePosition = position;
-
-        transform.position = position;
-        return position - startPosition;
-    }
-
-    // Dirección de salida tras chocar: sigue la pared (deslizar) y se separa de ella 'exitAngle' grados.
-    // exitAngle = el menor entre el ángulo con el que llegaste y BounceAngle, así un roce nunca rebota más de lo que entró.
-    private Vector3 GetBounceDirection(Vector3 direction, Vector3 normal)
-    {
-        // Ángulo entre tu dirección y el plano de la pared (0 = paralelo, 90 = de frente)
-        float incidenceAngle = Mathf.Asin(Mathf.Clamp01(Vector3.Dot(-direction, normal))) * Mathf.Rad2Deg;
-        float exitAngle = Mathf.Min(incidenceAngle, BounceAngle);
-
-        // Dirección a lo largo de la pared
-        Vector3 along = Vector3.ProjectOnPlane(direction, normal);
-
-        // Choque casi perfectamente de frente: no hay "a lo largo", así que se elige un lado.
-        // Se prefiere el lado hacia el que estabas girando.
-        if (along.sqrMagnitude < 0.0001f)
-        {
-            Vector3 shipRight = Quaternion.Euler(Pitch, Yaw, 0f) * Vector3.right;
-            along = Vector3.ProjectOnPlane(shipRight, normal);
-
-            if (along.sqrMagnitude < 0.0001f)
-                along = Vector3.ProjectOnPlane(Vector3.up, normal);
-
-            if (yawVelocity < -1f)
-                along = -along;
-        }
-
-        along.Normalize();
-
-        float exitRadians = exitAngle * Mathf.Deg2Rad;
-        return (along * Mathf.Cos(exitRadians) + normal * Mathf.Sin(exitRadians)).normalized;
-    }
-
-    // Orienta la nave (Yaw y Pitch) hacia la dirección del rebote
-    private void ApplyBounceHeading(Vector3 direction)
-    {
-        direction.Normalize();
-
-        // forward = (sin(yaw)·cos(pitch), -sin(pitch), cos(yaw)·cos(pitch)); en este juego, Pitch positivo = morro abajo
-        Yaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
-        Pitch = Mathf.Clamp(-Mathf.Asin(Mathf.Clamp(direction.y, -1f, 1f)) * Mathf.Rad2Deg, -80f, 80f);
-
-        // Cortar la inercia del giro para que no pelee con el rebote
-        yawVelocity = 0f;
-        pitchVelocity = 0f;
-    }
-
-    private bool IsObstacle(Collider collider)
-    {
-        return collider != null && (string.IsNullOrEmpty(ObstacleTag) || collider.CompareTag(ObstacleTag));
-    }
-
-    // Lanza una esfera y devuelve el obstáculo más cercano (ignora triggers como los aros)
-    private bool CastObstacle(Vector3 origin, Vector3 direction, float distance, out RaycastHit best)
-    {
-        best = default;
-        float bestDistance = float.MaxValue;
-        bool found = false;
-
-        int count = Physics.SphereCastNonAlloc(origin, ShipRadius, direction, obstacleHits, distance,
-                                               ObstacleLayers, QueryTriggerInteraction.Ignore);
-
-        for (int i = 0; i < count; i++)
-        {
-            RaycastHit candidate = obstacleHits[i];
-
-            if (!IsObstacle(candidate.collider)) continue;
-
-            if (candidate.distance < bestDistance)
-            {
-                bestDistance = candidate.distance;
-                best = candidate;
-                found = true;
-            }
-        }
-
-        return found;
-    }
-
-    private bool OverlapsObstacle(Vector3 position)
-    {
-        int count = Physics.OverlapSphereNonAlloc(position, ShipRadius * 0.95f, overlapBuffer,
-                                                  ObstacleLayers, QueryTriggerInteraction.Ignore);
-
-        for (int i = 0; i < count; i++)
-        {
-            if (IsObstacle(overlapBuffer[i]))
-                return true;
-        }
-
-        return false;
-    }
-
-    private void RegisterCrash(RaycastHit hit)
-    {
-        if (Time.time < lastCrashTime + CrashCooldown) return;
-        lastCrashTime = Time.time;
-
-        if (CrashClearsTurbo)
-        {
-            turboCharges.Clear();
-            turboLevel = 0;
-        }
-
-        crashSpeedMultiplier = CrashSpeedMultiplier;
-
-        if (LogCrashes)
-            Debug.Log("AirplaneController: choque con '" + hit.collider.name + "'", hit.collider);
-
-        OnCrashEvent?.Invoke();
-        Crashed?.Invoke(hit.normal);
-    }
+    
 
     private void OnDrawGizmosSelected()
     {
