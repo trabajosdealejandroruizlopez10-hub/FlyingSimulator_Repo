@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 978125931301463030}
   - component: {fileID: 269087799138975719}
   m_Layer: 5
-  m_Name: UI Volar
+  m_Name: UI Gameplay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -167,7 +167,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 900e7b89c42fa6741a81a1571dffa8e6, type: 3}
+  m_Texture: {fileID: 2800000, guid: b3cba791748037b41b19b4c55729a379, type: 3}
   m_UVRect:
     serializedVersion: 2
     x: 0
