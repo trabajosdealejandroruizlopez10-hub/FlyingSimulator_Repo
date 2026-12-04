@@ -128,7 +128,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d3d880a6a43444e4bab5689056eef689, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Laser
-  shotSpeed: 20
+  shotSpeed: 90
   lifeTime: 5
 --- !u!54 &1147459168855226784
 Rigidbody:
