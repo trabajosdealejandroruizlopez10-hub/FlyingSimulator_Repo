@@ -3,7 +3,17 @@ guid: 8a2ad4ea25340be40b594919c9159ced
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Buildings
+    second: {fileID: 2100000, guid: 549f5e7f409e6374884d80d4bc56b080, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Emissive
+    second: {fileID: 2100000, guid: 57b2b28888f1dc9438e14ab9619a6f41, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
