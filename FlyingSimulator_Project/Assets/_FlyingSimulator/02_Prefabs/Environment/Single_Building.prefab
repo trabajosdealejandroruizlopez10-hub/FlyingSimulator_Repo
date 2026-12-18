@@ -103,7 +103,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 3552583e14fe85a4ca711693d4d25668, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: ca8773bf6c2deb0459cd9782764c2f40, type: 2}
+      objectReference: {fileID: 2100000, guid: 62ac679f4bfcc8f49a92ad4a8f63d964, type: 2}
     - target: {fileID: -4671770633033477906, guid: 3552583e14fe85a4ca711693d4d25668, type: 3}
       propertyPath: m_Layer
       value: 8
@@ -115,11 +115,11 @@ PrefabInstance:
     - target: {fileID: -2327495812351630453, guid: 3552583e14fe85a4ca711693d4d25668, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: ca8773bf6c2deb0459cd9782764c2f40, type: 2}
+      objectReference: {fileID: 2100000, guid: 62ac679f4bfcc8f49a92ad4a8f63d964, type: 2}
     - target: {fileID: 91126632040376760, guid: 3552583e14fe85a4ca711693d4d25668, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: ca8773bf6c2deb0459cd9782764c2f40, type: 2}
+      objectReference: {fileID: 2100000, guid: 62ac679f4bfcc8f49a92ad4a8f63d964, type: 2}
     - target: {fileID: 919132149155446097, guid: 3552583e14fe85a4ca711693d4d25668, type: 3}
       propertyPath: m_Name
       value: SM_30x60_B

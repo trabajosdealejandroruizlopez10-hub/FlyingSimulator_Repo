@@ -5579,7 +5579,7 @@ PrefabInstance:
     - target: {fileID: 4271007516180143238, guid: bbeb715b868b64e43887d1ce4d4d0306, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 0fde1e06a9a7ecd4e99a349dcde14225, type: 2}
+      objectReference: {fileID: 2100000, guid: 1cb67e06b2445a04c8fdf2bbed745241, type: 2}
     - target: {fileID: 4342225790760530173, guid: bbeb715b868b64e43887d1ce4d4d0306, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: -0.00000065367044
