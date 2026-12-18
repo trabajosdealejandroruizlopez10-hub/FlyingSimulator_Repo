@@ -18134,7 +18134,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4705506137111333008, guid: 910bfcf2c755c1440a477c10871eb6a3, type: 3}
       propertyPath: m_ConstrainProportionsScale
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5629072847426690806, guid: 910bfcf2c755c1440a477c10871eb6a3, type: 3}
       propertyPath: m_Layer

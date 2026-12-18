@@ -100,7 +100,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4427450676104575652}
   m_Layer: 0
-  m_Name: Aros_Aereal
+  m_Name: PFAros_Aereal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

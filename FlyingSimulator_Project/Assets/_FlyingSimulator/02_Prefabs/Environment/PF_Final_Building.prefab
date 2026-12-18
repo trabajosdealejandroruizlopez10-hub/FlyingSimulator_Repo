@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2153090791022658603}
   m_Layer: 0
-  m_Name: Final_Building
+  m_Name: PF_Final_Building
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

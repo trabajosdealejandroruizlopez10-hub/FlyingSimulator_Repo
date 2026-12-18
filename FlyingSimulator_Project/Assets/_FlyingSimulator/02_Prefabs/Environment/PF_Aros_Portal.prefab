@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8327955168161871890}
   m_Layer: 0
-  m_Name: Aros_Portal
+  m_Name: PF_Aros_Portal
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
