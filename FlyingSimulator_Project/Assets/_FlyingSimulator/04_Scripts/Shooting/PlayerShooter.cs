@@ -3,35 +3,37 @@ using UnityEngine.InputSystem;
 
 public class PlayerShooter : MonoBehaviour
 {
-    public ObjectPooler pooler;      
-    public Transform firePoint;      
-    public float fireRate = 0.2f;    
+    public ObjectPooler pooler;
+    public Transform firePoint;
+    public float fireRate = 0.2f;
+    public InputActionReference fireAction;   // Asigna Player/Fire en el Inspector
 
     float nextShotTime;
 
+    void OnEnable()
+    {
+        fireAction.action.Enable();
+    }
+
+    void OnDisable()
+    {
+        fireAction.action.Disable();
+    }
+
     void Update()
     {
-        if (IsFirePressed() && Time.time >= nextShotTime)
+        // IsPressed() = true mientras se mantiene pulsado
+        if (fireAction.action.IsPressed() && Time.time >= nextShotTime)
         {
             nextShotTime = Time.time + fireRate;
             Shoot();
         }
     }
 
-    bool IsFirePressed()
-    {
-        Gamepad pad = Gamepad.current;
-        if (pad != null && (pad.rightTrigger.isPressed || pad.buttonSouth.isPressed))
-            return true;               
-
-        // Teclado solo para probar sin mando
-        return Keyboard.current != null && Keyboard.current.spaceKey.isPressed;
-    }
-
     void Shoot()
     {
         GameObject laser = pooler.GetObject();
         laser.transform.SetPositionAndRotation(firePoint.position, firePoint.rotation);
-        laser.SetActive(true);         
+        laser.SetActive(true);
     }
 }
